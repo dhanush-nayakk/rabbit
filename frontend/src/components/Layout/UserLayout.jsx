@@ -13,8 +13,8 @@ const UserLayout = () => {
         <Outlet/>
       </main>
      
-      <Footer/>
       {/* footer */}
+      <Footer/>
     </>
   )
 }

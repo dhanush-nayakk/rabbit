@@ -14,7 +14,10 @@ export const fetchUserOrders = createAsyncThunk(
             return response.data;
         } catch (error) {
             console.error(error);
-            return rejectWithValue(error.response.data);
+            return rejectWithValue({
+                status: error.response?.status,
+                message: error.response?.data?.message || error.message || 'Request failed',
+            });
         }
     }
 );
@@ -32,7 +35,10 @@ export const fetchOrderDetails = createAsyncThunk(
             return response.data;
         } catch (error) {
             console.error(error);
-            return rejectWithValue(error.response.data);
+            return rejectWithValue({
+                status: error.response?.status,
+                message: error.response?.data?.message || error.message || 'Request failed',
+            });
         }
     }
 );
@@ -61,7 +67,7 @@ const orderSlice = createSlice({
             })
             .addCase(fetchUserOrders.rejected, (state, action) => {
                 state.loading = false;
-                state.error = action.payload || 'Failed to fetch orders';
+                state.error = action.payload?.message || 'Failed to fetch orders';
             })
             .addCase(fetchOrderDetails.pending, (state) => {
                 state.loading = true;
@@ -73,7 +79,7 @@ const orderSlice = createSlice({
             })
             .addCase(fetchOrderDetails.rejected, (state, action) => {
                 state.loading = false;
-                state.error = action.payload || 'Failed to fetch order details';
+                state.error = action.payload?.message || 'Failed to fetch order details';
             });
     }
 });

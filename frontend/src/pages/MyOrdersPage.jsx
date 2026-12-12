@@ -2,6 +2,8 @@ import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 import { fetchUserOrders } from "../redux/slices/orderSlice";
+import { logoutUser } from "../redux/slices/authSlice";
+import { clearCart } from "../redux/slices/cartSlice";
 import { TableRowsSkeleton } from "../components/Common/Skeleton";
 import { formatPrice } from "../utils/format";
 
@@ -16,9 +18,18 @@ const MyOrdersPage = () => {
   const loading = ordersLoading || !requested;
 
   useEffect(() => {
-    dispatch(fetchUserOrders());
+    dispatch(fetchUserOrders())
+      .unwrap()
+      .catch((err) => {
+        // Expired or invalid session: sign out and ask the user to log in again
+        if (err?.status === 401) {
+          dispatch(logoutUser());
+          dispatch(clearCart());
+          navigate("/login?redirect=/profile", { replace: true });
+        }
+      });
     setRequested(true);
-  }, [dispatch]);
+  }, [dispatch, navigate]);
 
   const openOrder = (orderId) => navigate(`/order/${orderId}`);
 

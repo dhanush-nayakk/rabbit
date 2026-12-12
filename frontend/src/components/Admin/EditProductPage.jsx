@@ -10,7 +10,7 @@ const EditProductPage = () => {
     const dispatch=useDispatch()
     const navigate=useNavigate()
     const {id}=useParams()
-    const {selectedProduct,loading,error}=useSelector((state)=>state.products)
+    const {selectedProduct,detailsLoading:loading,detailsError:error}=useSelector((state)=>state.products)
     const [productData, setProductData] = useState({
         name: "",
         description: "",

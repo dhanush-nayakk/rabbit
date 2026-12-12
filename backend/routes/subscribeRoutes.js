@@ -6,7 +6,7 @@ const Subscriber = require('../models/Subscriber');
 // @desc Subscribe a user to the newsletter
 // @access Public
 
-router.post('/', async (req, res) => {
+router.post('/subscribe', async (req, res) => {
     const { email } = req.body;
 
     if (!email) {

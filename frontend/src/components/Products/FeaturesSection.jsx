@@ -1,56 +1,39 @@
-import React from 'react'
-import { FaShoppingBag } from "react-icons/fa";
-import { HiArrowPathRoundedSquare } from "react-icons/hi2";
-import { HiOutlineCreditCard } from "react-icons/hi2";
+import { HiOutlineGlobeAlt, HiOutlineArrowPath, HiOutlineLockClosed } from "react-icons/hi2";
 
+const features = [
+  {
+    icon: <HiOutlineGlobeAlt className="h-5 w-5" aria-hidden="true" />,
+    title: "Free worldwide shipping",
+    text: "On every order over $100, wherever you are.",
+  },
+  {
+    icon: <HiOutlineArrowPath className="h-5 w-5" aria-hidden="true" />,
+    title: "45-day returns",
+    text: "Changed your mind? Send it back for a full refund.",
+  },
+  {
+    icon: <HiOutlineLockClosed className="h-5 w-5" aria-hidden="true" />,
+    title: "Secure checkout",
+    text: "Payments are processed safely through PayPal.",
+  },
+];
 
-const FeaturesSection = () => {
-  return (
-    <section className='py-16 px-4 bg-white'>
-        <div className="container mx-auto grid grid-cols-1 md:grid-cols-3 gap-8 text-center">
-            {/* Feature 1 */}
-            <div className="flex flex-col items-center">
-                <div className="p-4 rounded-lg mb-4">
-                    <FaShoppingBag className='text-xl' />
-                </div>
-                <h4 className='tracking-tighter mb-2'>
-                    FREE INTERNATIONAL SHIPPING
-                </h4>
-                <p className="text-gray-600 text-sm tracking-tighter">
-                    On all orders over $100.00
-                </p>
-            </div>
+const FeaturesSection = () => (
+  <section className="container mx-auto px-4 pb-20 pt-4 md:px-6" aria-label="Why shop with us">
+    <ul className="grid gap-8 border-t border-line pt-10 md:grid-cols-3 md:gap-10">
+      {features.map(({ icon, title, text }) => (
+        <li key={title} className="flex gap-4">
+          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-mist">
+            {icon}
+          </span>
+          <div>
+            <h3 className="font-semibold">{title}</h3>
+            <p className="mt-1 text-[15px] leading-relaxed text-slate">{text}</p>
+          </div>
+        </li>
+      ))}
+    </ul>
+  </section>
+);
 
-            {/* Feature 2 */}
-
-             <div className="flex flex-col items-center">
-                <div className="p-4 rounded-lg mb-4">
-                    <HiArrowPathRoundedSquare  className='text-xl' />
-                </div>
-                <h4 className='tracking-tighter mb-2'>
-                   45 DAYS RETURN 
-                </h4>
-                <p className="text-gray-600 text-sm tracking-tighter">
-                   Money back guarantee
-                </p>
-            </div>
-
-            {/* Feature 3 */}
-
-             <div className="flex flex-col items-center">
-                <div className="p-4 rounded-lg mb-4">
-                    <HiOutlineCreditCard className='text-xl' />
-                </div>
-                <h4 className='tracking-tighter mb-2'>
-                    SECURE CHECKOUT
-                </h4>
-                <p className="text-gray-600 text-sm tracking-tighter">
-                    100% secured checkout process
-                </p>
-            </div>
-        </div>
-    </section>
-  )
-}
-
-export default FeaturesSection
+export default FeaturesSection;

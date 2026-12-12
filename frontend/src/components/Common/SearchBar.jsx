@@ -1,55 +1,88 @@
-import React, { useState } from 'react'
-import { IoIosSearch } from "react-icons/io";
-import { IoIosClose } from "react-icons/io";
-import { useDispatch } from 'react-redux';
-import { useNavigate } from 'react-router-dom';
-import { setFilters, fetchProductsByFilters } from '../../redux/slices/productsSlice';
+import { useEffect, useRef, useState } from "react";
+import { IoIosSearch, IoIosClose } from "react-icons/io";
+import { useDispatch } from "react-redux";
+import { useNavigate } from "react-router-dom";
+import { setFilters } from "../../redux/slices/productsSlice";
 
+const SearchBar = ({ buttonClass, onOpenChange }) => {
+  const [searchTerm, setSearchTerm] = useState("");
+  const [isOpen, setIsOpen] = useState(false);
+  const inputRef = useRef(null);
+  const dispatch = useDispatch();
+  const navigate = useNavigate();
 
-const SearchBar = () => {
-    const [searchTerm, setSearchTerm] = useState("")
-    const [isOpen, setIsOpen] = useState(false)
-    const dispatch = useDispatch();
+  useEffect(() => {
+    onOpenChange?.(isOpen);
+  }, [isOpen, onOpenChange]);
 
-    const navigate=useNavigate()
+  useEffect(() => {
+    if (!isOpen) return;
+    inputRef.current?.focus();
+    const onKey = (e) => e.key === "Escape" && setIsOpen(false);
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [isOpen]);
 
-    const handleSearchToggle = () => {
-        setIsOpen(!isOpen)
-    }
-    const handleSearch=(e)=>{
-        e.preventDefault();
-        dispatch(setFilters({search:searchTerm}));
-        dispatch(fetchProductsByFilters({search:searchTerm}));
-        navigate(`collections/all?search=${searchTerm}`)
-        setIsOpen(false)
-    }
-    return (
-        <div className={` flex items-center justify-center w-full transition-all duration-300 ${isOpen ? "absolute top-0 left-0 w-full bg-white h-24 z-50" : "w-auto"} `}>
-            {isOpen ? <form onSubmit={handleSearch} className='relative flex items-center justify-center w-full'>
-                <div className='relative w-1/2'>
-                    <input type="text" placeholder='Search' value={searchTerm}
-                    onChange={(e)=>setSearchTerm(e.target.value)}
-                    className='bg-gray-100 px-4 py-2 pl-2 pr-12 rounded-lh focus:outline-none w-full placeholder: text-gray-700' />
-                    {/* Search-icon */}
-                    <button type='submit' className=' absolute right-2 top-1/2 transform -translate-1/2 text-gray-600 hover:text-gray-800'>
-                        <IoIosSearch className='h-6 w-6' />
-                    </button>
-                </div>
-                {/* Close-btn */}
-                <button type='button'
-                onClick={handleSearchToggle}
-                
-                className='absolute right-4 top-1/2 transform -translate-y-1/2 text-gray-600 hover:text-gray-800 cursor-pointer'>
-                    <IoIosClose className='h-6 w-6' />
+  const handleSearch = (e) => {
+    e.preventDefault();
+    const term = searchTerm.trim();
+    if (!term) return;
+    // The collection page fetches from the URL, so navigating is enough
+    dispatch(setFilters({ search: term }));
+    navigate(`/collections/all?search=${encodeURIComponent(term)}`);
+    setIsOpen(false);
+  };
 
-                </button>
-            </form> : (
-                <button onClick={handleSearchToggle}>
-                    <IoIosSearch className='h-8 w-8' />
-                </button>
-            )}
+  return (
+    <>
+      <button
+        onClick={() => setIsOpen(true)}
+        className={
+          buttonClass ||
+          "inline-flex h-10 w-10 items-center justify-center rounded-full text-harbor transition-colors hover:bg-mist"
+        }
+        aria-label="Search products"
+        aria-expanded={isOpen}
+      >
+        <IoIosSearch className="h-6 w-6" />
+      </button>
+
+      {isOpen && (
+        <div className="absolute inset-x-0 top-0 z-50 h-full animate-fade-in bg-white text-harbor">
+          <form
+            onSubmit={handleSearch}
+            role="search"
+            className="container mx-auto flex h-full items-center gap-3 px-4 md:px-6"
+          >
+            <IoIosSearch className="h-6 w-6 shrink-0 text-slate" aria-hidden="true" />
+            <label htmlFor="site-search" className="sr-only">
+              Search products
+            </label>
+            <input
+              id="site-search"
+              ref={inputRef}
+              type="search"
+              placeholder="Search shirts, shorts, linen…"
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+              className="h-full flex-1 bg-transparent text-lg text-harbor placeholder:text-slate/70 focus:outline-none"
+            />
+            <button type="submit" className="btn-primary hidden py-2 sm:inline-flex">
+              Search
+            </button>
+            <button
+              type="button"
+              onClick={() => setIsOpen(false)}
+              className="inline-flex h-10 w-10 items-center justify-center rounded-full hover:bg-mist"
+              aria-label="Close search"
+            >
+              <IoIosClose className="h-7 w-7" />
+            </button>
+          </form>
         </div>
-    )
-}
+      )}
+    </>
+  );
+};
 
-export default SearchBar
+export default SearchBar;

@@ -1,33 +1,49 @@
-import React from 'react'
-import { Link } from "react-router";
+import ProductCard from "./ProductCard";
+import { ProductGridSkeleton } from "../Common/Skeleton";
 
-const ProductGrid = ({products,loading,error}) => {
-  if(loading){
-    return <p>Loading...</p>
+const gridClass = "grid grid-cols-2 gap-x-4 gap-y-10 md:gap-x-6 lg:grid-cols-4";
+
+const ProductGrid = ({
+  products = [],
+  loading,
+  error,
+  skeletonCount = 8,
+  emptyState,
+  columns = gridClass,
+}) => {
+  if (loading) {
+    return <ProductGridSkeleton count={skeletonCount} columns={columns} />;
   }
 
-  if(error){
-    return <p className='text-red-500'>Error: {error}</p>
+  if (error) {
+    return (
+      <div className="rounded-2xl bg-umbrella-50 px-6 py-8 text-harbor">
+        <p className="font-semibold">Products couldn't be loaded.</p>
+        <p className="mt-1 text-sm text-slate">
+          Check your connection and refresh the page. ({error})
+        </p>
+      </div>
+    );
   }
+
+  if (!products.length) {
+    return (
+      emptyState || (
+        <div className="rounded-2xl bg-mist px-6 py-12 text-center">
+          <p className="font-semibold">No products here yet.</p>
+          <p className="mt-1 text-sm text-slate">Try another category or check back soon.</p>
+        </div>
+      )
+    );
+  }
+
   return (
-    <div className='grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6'>
-        {products.map((product,index)=>(
-           <Link key={index} to={`/product/${product._id}`} className='block'>
-            <div className="bg-white p-4 rounded-lg">
-                <div className="w-full h-96 mb-4">
-                    <img src={product.images[0].url}
-                     alt={product.images[0].altText || products.name} 
-                    className='w-full h-full object-cover rounded-lg'
-                    />
-                </div>
-                <h3 className="text-sm mb-2">{product.name}</h3>
-                <p className="text-gray-500 font-medium text-sm tracking-tight">$ {product.price}</p>
-            </div>
-           </Link>
-        ))}
-      
+    <div className={`${columns} animate-fade-in`}>
+      {products.map((product) => (
+        <ProductCard key={product._id} product={product} />
+      ))}
     </div>
-  )
-}
+  );
+};
 
-export default ProductGrid
+export default ProductGrid;

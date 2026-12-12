@@ -2,10 +2,134 @@
 @tailwind components;
 @tailwind utilities;
 
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-rendering: optimizeLegibility;
+  }
+  body {
+    @apply bg-white text-harbor antialiased;
+    font-family: "Archivo", system-ui, sans-serif;
+    font-stretch: 100%;
+  }
+  ::selection {
+    @apply bg-sun text-harbor;
+  }
+  :focus-visible {
+    outline: 3px solid theme("colors.sun");
+    outline-offset: 2px;
+  }
+  input[type="checkbox"],
+  input[type="radio"],
+  input[type="range"] {
+    accent-color: theme("colors.harbor.DEFAULT");
+  }
+}
 
+@layer components {
+  /* Wide Archivo for headlines: the brand's signage voice */
+  .font-display {
+    font-stretch: 125%;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+  }
+  .font-wide {
+    font-stretch: 112%;
+  }
+  .tabular {
+    font-variant-numeric: tabular-nums;
+  }
 
-#root{
-  font-family: "Inter",sans-serif;
-  font-optical-sizing: auto;
-  font-style: normal;
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-full px-6 py-3 text-[15px] font-semibold transition-colors duration-150 disabled:cursor-not-allowed disabled:opacity-50;
+  }
+  .btn-primary {
+    @apply btn bg-harbor text-white hover:bg-harbor-600;
+  }
+  .btn-light {
+    @apply btn bg-white text-harbor hover:bg-mist;
+  }
+  .btn-outline {
+    @apply btn border border-harbor/25 text-harbor hover:border-harbor;
+  }
+
+  .field {
+    @apply w-full rounded-xl border border-line bg-white px-4 py-3 text-[15px] text-harbor placeholder:text-slate/70 transition-colors focus:border-harbor focus:outline-none;
+  }
+  .field-label {
+    @apply mb-1.5 block text-sm font-medium text-harbor;
+  }
+
+  .link-underline {
+    @apply underline decoration-harbor/30 decoration-1 underline-offset-4 transition-colors hover:decoration-harbor;
+  }
+
+  /* Skeleton: a seafoam block with a soft light sweep */
+  .skeleton {
+    @apply relative overflow-hidden bg-mist;
+  }
+  .skeleton::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    transform: translateX(-100%);
+    background: linear-gradient(
+      90deg,
+      transparent,
+      rgba(255, 255, 255, 0.65),
+      transparent
+    );
+    animation: shimmer 1.6s infinite;
+  }
+
+  /* Hero wordmark: glassy blue letters. A light band sweeps across once each
+     time it mounts (the hero remounts it when the featured product changes). */
+  .hero-wordmark {
+    color: transparent;
+    background-image: linear-gradient(
+      105deg,
+      #1c4566 0%,
+      #2f6aa0 30%,
+      #3f80bd 42%,
+      #e6f3fc 50%,
+      #3f80bd 58%,
+      #2f6aa0 70%,
+      #1c4566 100%
+    );
+    background-size: 250% 100%;
+    background-position: 100% 0;
+    -webkit-background-clip: text;
+    background-clip: text;
+    animation: wordmark-sheen 1.2s cubic-bezier(0.3, 0.6, 0.2, 1) both;
+  }
+  @keyframes wordmark-sheen {
+    from {
+      background-position: 100% 0;
+    }
+    to {
+      background-position: 0% 0;
+    }
+  }
+
+  .no-scrollbar {
+    scrollbar-width: none;
+  }
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  .skeleton::after {
+    display: none;
+  }
 }

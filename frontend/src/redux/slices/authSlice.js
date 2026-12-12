@@ -26,7 +26,7 @@ export const loginUser = createAsyncThunk(
             localStorage.setItem('userToken', response.data.token);
             return response.data.user;
         } catch (error) {
-            return rejectWithValue(error.response.data);
+            return rejectWithValue(error.response?.data ?? { message: "Network error: the store couldn't be reached" });
         }
     }
 );
@@ -41,7 +41,7 @@ export const registerUser = createAsyncThunk(
             localStorage.setItem('userToken', response.data.token);
             return response.data.user;
         } catch (error) {
-            return rejectWithValue(error.response.data);
+            return rejectWithValue(error.response?.data ?? { message: "Network error: the store couldn't be reached" });
         }
     }
 );
@@ -75,7 +75,7 @@ const authSlice = createSlice({
             })
             .addCase(loginUser.rejected, (state, action) => {
                 state.loading = false;
-                state.error = action.payload.message;
+                state.error = action.payload?.message || "Something went wrong. Try again.";
             })
             .addCase(registerUser.pending, (state) => {
                 state.loading = true;
@@ -87,7 +87,7 @@ const authSlice = createSlice({
             })
             .addCase(registerUser.rejected, (state, action) => {
                 state.loading = false;
-                state.error = action.payload.message;
+                state.error = action.payload?.message || "Something went wrong. Try again.";
             });
 
     }

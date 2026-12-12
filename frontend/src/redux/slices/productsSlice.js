@@ -77,8 +77,15 @@ const productsSlice = createSlice({
         
         selectedProduct: null,
         similarProducts: [],
-        loading: false,
+        // Separate flags so the product list, the product page and the
+        // "you may also like" row can each show their own skeleton.
+        loading: true,
         error: null,
+        listRequestId: null,
+        detailsLoading: true,
+        detailsError: null,
+        similarLoading: true,
+        similarError: null,
         filters: {
             category: "",
             size: "",
@@ -119,31 +126,36 @@ const productsSlice = createSlice({
     },
     extraReducers: (builder) => {
         builder
-            .addCase(fetchProductsByFilters.pending, (state) => {
+            // Only the latest request may update the list, so a slow response
+            // from an earlier filter can't overwrite the current results.
+            .addCase(fetchProductsByFilters.pending, (state, action) => {
                 state.loading = true;
                 state.error = null;
+                state.listRequestId = action.meta.requestId;
             })
             .addCase(fetchProductsByFilters.fulfilled, (state, action) => {
+                if (state.listRequestId !== action.meta.requestId) return;
                 state.loading = false;
                 state.products = Array.isArray(action.payload) ? action.payload : [];
             })
             .addCase(fetchProductsByFilters.rejected, (state, action) => {
+                if (state.listRequestId !== action.meta.requestId) return;
                 state.loading = false;
                 state.error = action.error.message;
             })
 
             // Handle product details fetching
             .addCase(fetchProductDetails.pending, (state) => {
-                state.loading = true;
-                state.error = null;
+                state.detailsLoading = true;
+                state.detailsError = null;
             })
             .addCase(fetchProductDetails.fulfilled, (state, action) => {
-                state.loading = false;
+                state.detailsLoading = false;
                 state.selectedProduct = action.payload;
             })
             .addCase(fetchProductDetails.rejected, (state, action) => {
-                state.loading = false;
-                state.error = action.error.message;
+                state.detailsLoading = false;
+                state.detailsError = action.error.message;
             })
             // Handle product update
             .addCase(updateProduct.pending, (state) => {
@@ -166,16 +178,16 @@ const productsSlice = createSlice({
 
             // Handle fetching similar products
             .addCase(fetchSimilarProducts.pending, (state) => {
-                state.loading = true;
-                state.error = null;
+                state.similarLoading = true;
+                state.similarError = null;
             })
             .addCase(fetchSimilarProducts.fulfilled, (state, action) => {
-                state.loading = false;
-                state.similarProducts = action.payload;
+                state.similarLoading = false;
+                state.similarProducts = Array.isArray(action.payload) ? action.payload : [];
             })
             .addCase(fetchSimilarProducts.rejected, (state, action) => {
-                state.loading = false;
-                state.error = action.error.message;
+                state.similarLoading = false;
+                state.similarError = action.error.message;
             })
             // Handle fetching best seller products
         // .addCase(fetchBestSellers.pending, (state) => {

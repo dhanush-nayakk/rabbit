@@ -1,91 +1,83 @@
-import React from 'react'
-import { MdDelete } from "react-icons/md";
-import { useDispatch } from 'react-redux';
-import { updateCartItemQuantity , removeFromCart} from '../../redux/slices/cartSlice';
+import { useDispatch } from "react-redux";
+import { HiMinus, HiPlus } from "react-icons/hi2";
+import { updateCartItemQuantity, removeFromCart } from "../../redux/slices/cartSlice";
+import { formatPrice } from "../../utils/format";
 
+const CartContent = ({ cart, userId, guestId }) => {
+  const dispatch = useDispatch();
 
-const CartContent = ({cart,userId,guestId}) => {
-    const dispatch = useDispatch();
-//handle adding or removing items from the cart
-    const handleAddToCart = (productId,delta, quantity,size,color) => {
-        const newQuantity = quantity + delta;
-        if (newQuantity >= 1) {
-            dispatch(updateCartItemQuantity({
-                productId,
-                quantity: newQuantity,
-                guestId,
-                userId,
-                size,
-                color,
-            })
-        );
-            
+  const handleQuantityChange = (productId, delta, quantity, size, color) => {
+    const newQuantity = quantity + delta;
+    if (newQuantity >= 1) {
+      dispatch(
+        updateCartItemQuantity({ productId, quantity: newQuantity, guestId, userId, size, color })
+      );
     }
-}
+  };
 
-    const handleRemoveFromCart = (productId,size,color) => {
-        dispatch(removeFromCart({       
-            productId,
-            guestId,
-            userId,
-            size,
-            color,
-        }));
-    };
-//     const cartProduct=[{
-//         productId:1,
-//         name:"t-shirt",
-//         size:"L",
-//         color:"Red",
-//         quantity:1,
-//         price:999,
-//         image:"https://picsum.photos/200?random=1"
+  const handleRemoveFromCart = (productId, size, color) => {
+    dispatch(removeFromCart({ productId, guestId, userId, size, color }));
+  };
 
-//     },
-//     {
-//           productId:2,
-//         name:"Jeans",
-//         size:"L",
-//         color:"Blue",
-//         quantity:1,
-//         price:999,
-//         image:"https://picsum.photos/200?random=2"
-
-//     }
-// ]
   return (
-    <div>
-    {cart.products.map((product,index)=>(
-        <div key={index} className='flex items-start justify-between py-4 border-b'>
-            <div className='flex items-center'>
-                <img src={product.image} alt={product.name} className='w-20 h-24 object-cover mr-4 rounded' />
-              
-                <div>
-                <h3>{product.name}</h3>
-               
-                
-                <p className='text-sm text-gray-500'>
-                    size:{product.size} | color:{product.color}
-                </p>
-                <div className='flex items-center mt-2'>
-                    <button onClick={()=>handleAddToCart(product.productId, -1, product.quantity , product.size,product.color)} className='border rounded px-2 py-1 text-xl font-medium'>-</button>
-                    <span className='mx-4'>{product.quantity}</span>
-                    <button onClick={()=>handleAddToCart(product.productId, 1, product.quantity , product.size,product.color)} className='border rounded px-2 py-1 text-xl font-medium'>+</button>
-                </div>
-                </div>
+    <ul className="divide-y divide-line">
+      {cart.products.map((product) => (
+        <li
+          key={`${product.productId}-${product.size}-${product.color}`}
+          className="flex gap-4 py-5"
+        >
+          <img
+            src={product.image}
+            alt={product.name}
+            className="h-28 w-[5.5rem] shrink-0 rounded-xl bg-mist object-cover"
+          />
+          <div className="flex min-w-0 flex-1 flex-col">
+            <div className="flex items-start justify-between gap-3">
+              <h3 className="text-[15px] font-medium leading-snug">{product.name}</h3>
+              <p className="tabular shrink-0 text-[15px] font-semibold">
+                {formatPrice(product.price * product.quantity)}
+              </p>
             </div>
-            <div>
-                <p>
-                    $ {product.price.toLocaleString()}
-                </p>
-                    <button onClick={()=>handleRemoveFromCart(product.productId,product.size,product.color)} className='text-red-600 hover:text-red-800'>
-                        <MdDelete className='h-6 w-6 mt-2 text-red-600'/>
-                    </button>
+            <p className="mt-1 text-sm text-slate">
+              {product.color} / {product.size}
+            </p>
+            <div className="mt-auto flex items-center justify-between pt-3">
+              <div className="flex items-center rounded-full border border-line">
+                <button
+                  onClick={() =>
+                    handleQuantityChange(product.productId, -1, product.quantity, product.size, product.color)
+                  }
+                  disabled={product.quantity <= 1}
+                  className="flex h-9 w-9 items-center justify-center rounded-full transition-colors hover:bg-mist disabled:opacity-30"
+                  aria-label={`Decrease quantity of ${product.name}`}
+                >
+                  <HiMinus className="h-4 w-4" />
+                </button>
+                <span className="tabular w-8 text-center text-sm font-semibold" aria-live="polite">
+                  {product.quantity}
+                </span>
+                <button
+                  onClick={() =>
+                    handleQuantityChange(product.productId, 1, product.quantity, product.size, product.color)
+                  }
+                  className="flex h-9 w-9 items-center justify-center rounded-full transition-colors hover:bg-mist"
+                  aria-label={`Increase quantity of ${product.name}`}
+                >
+                  <HiPlus className="h-4 w-4" />
+                </button>
+              </div>
+              <button
+                onClick={() => handleRemoveFromCart(product.productId, product.size, product.color)}
+                className="text-sm text-slate underline underline-offset-4 transition-colors hover:text-umbrella"
+              >
+                Remove
+              </button>
             </div>
-        </div>
-     ))}
-    </div>
-  )
-}
+          </div>
+        </li>
+      ))}
+    </ul>
+  );
+};
 
-export default CartContent
+export default CartContent;

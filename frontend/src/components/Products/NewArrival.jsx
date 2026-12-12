@@ -1,218 +1,104 @@
-import axios from 'axios';
-import React, { useRef, useState, useEffect } from 'react'
-import { FaChevronCircleLeft, FaChevronCircleRight } from "react-icons/fa";
-import { Link } from 'react-router-dom';
+import axios from "axios";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { HiArrowLeft, HiArrowRight } from "react-icons/hi2";
+import ProductCard from "./ProductCard";
+import { ProductCardSkeleton } from "../Common/Skeleton";
+import SectionHeader from "../Common/SectionHeader";
+
+const slideClass = "w-[72%] shrink-0 snap-start sm:w-[44%] lg:w-[calc((100%-4.5rem)/4)]";
 
 const NewArrival = () => {
-    const scrollRef = useRef(null);
-    const [isDragging, setIsDragging] = useState(false)
-    const [startX, setStartX] = useState(0)
-    const [scrollLeft, setScrollLeft] = useState(false)
-    const [canScrollLeft, setCanScrollLeft] = useState(false)
-    const [canScrollRight, setCanScrollRight] = useState(false)
-    const [newArrivals, setNewArrivals] = useState([])
+  const scrollRef = useRef(null);
+  const [newArrivals, setNewArrivals] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
+  const [canScrollLeft, setCanScrollLeft] = useState(false);
+  const [canScrollRight, setCanScrollRight] = useState(false);
 
-    useEffect(() => {
-        const fetchNewArrivals = async () => {
-            try {
-                const response = await axios.get(`${import.meta.env.VITE_BACKEND_URL}/api/products/new-arrivals`);
-                setNewArrivals(response.data);
-                 
-            }
-            catch (error) {
-                console.error("Error fetching new arrivals:", error);
-            }
-        }
-        fetchNewArrivals();
-    },[]);
-    // const newArrivals = [
-    //     {
-    //         _id: "1",
-    //         name: "Stylish Jacket",
-    //         price: 120,
-    //         images: [
-    //             {
-    //                 url: "https://picsum.photos/500/500?/random=1",
-    //                 altText: "Stylish Jacket",
-    //             },
-    //         ],
-    //     },
-    //     {
-    //         _id: "2",
-    //         name: "Stylish Jacket",
-    //         price: 120,
-    //         images: [
-    //             {
-    //                 url: "https://picsum.photos/500/500?/random=2",
-    //                 altText: "Stylish Jacket",
-    //             },
-    //         ],
-    //     },
-    //     {
-    //         _id: "3",
-    //         name: "Stylish Jacket",
-    //         price: 120,
-    //         images: [
-    //             {
-    //                 url: "https://picsum.photos/500/500?/random=3",
-    //                 altText: "Stylish Jacket",
-    //             },
-    //         ],
-    //     },
-    //     {
-    //         _id: "4",
-    //         name: "Stylish Jacket",
-    //         price: 120,
-    //         images: [
-    //             {
-    //                 url: "https://picsum.photos/500/500?/random=4",
-    //                 altText: "Stylish Jacket",
-    //             },
-    //         ],
-    //     },
-    //     {
-    //         _id: "5",
-    //         name: "Stylish Jacket",
-    //         price: 120,
-    //         images: [
-    //             {
-    //                 url: "https://picsum.photos/500/500?/random=5",
-    //                 altText: "Stylish Jacket",
-    //             },
-    //         ],
-    //     },
-    //     {
-    //         _id: "6",
-    //         name: "Stylish Jacket",
-    //         price: 120,
-    //         images: [
-    //             {
-    //                 url: "https://picsum.photos/500/500?/random=6",
-    //                 altText: "Stylish Jacket",
-    //             },
-    //         ],
-    //     },
-    //     {
-    //         _id: "7",
-    //         name: "Stylish Jacket",
-    //         price: 120,
-    //         images: [
-    //             {
-    //                 url: "https://picsum.photos/500/500?/random=7",
-    //                 altText: "Stylish Jacket",
-    //             },
-    //         ],
-    //     },
-    //     {
-    //         _id: "8",
-    //         name: "Stylish Jacket",
-    //         price: 120,
-    //         images: [
-    //             {
-    //                 url: "https://picsum.photos/500/500?/random=8",
-    //                 altText: "Stylish Jacket",
-    //             },
-    //         ],
-    //     },
-    // ];
-    const handleMouseDown=(e)=>{
-        setIsDragging(true)
-        setStartX(e.pageX-scrollRef.current.offsetLeft)
-        setScrollLeft(scrollRef.current.scrollLeft)
-    }
-    const handleMouseMove=(e)=>{
-        if(!isDragging) return;
-        const x=e.pageX-scrollRef.current.offsetLeft;
-        const walk=x-startX;
-        scrollRef.current.scrollLeft=scrollLeft-walk
+  useEffect(() => {
+    const fetchNewArrivals = async () => {
+      try {
+        const response = await axios.get(
+          `${import.meta.env.VITE_BACKEND_URL}/api/products/new-arrivals`
+        );
+        setNewArrivals(Array.isArray(response.data) ? response.data : []);
+      } catch (err) {
+        console.error("Error fetching new arrivals:", err);
+        setError(err.message);
+      } finally {
+        setLoading(false);
+      }
+    };
+    fetchNewArrivals();
+  }, []);
 
-    }
-    const handleMouseUpOrLeave=()=>{
-        //isDragging(false)
-        setIsDragging(false)
+  const updateScrollButtons = useCallback(() => {
+    const el = scrollRef.current;
+    if (!el) return;
+    setCanScrollLeft(el.scrollLeft > 0);
+    setCanScrollRight(el.scrollLeft < el.scrollWidth - el.clientWidth - 1);
+  }, []);
 
-    }
-    const scroll = (direction) => {
-        const scrollAmount = direction === "left" ? -300 : 300;
-        scrollRef.current.scrollBy({ left: scrollAmount, behavior: "smooth" });
-         setTimeout(() => {
-            updateScrollButton();
-        }, 350);
-    }
-    const updateScrollButton = () => {
-        const container = scrollRef.current;
+  useEffect(() => {
+    const el = scrollRef.current;
+    if (!el) return;
+    updateScrollButtons();
+    el.addEventListener("scroll", updateScrollButtons, { passive: true });
+    window.addEventListener("resize", updateScrollButtons);
+    return () => {
+      el.removeEventListener("scroll", updateScrollButtons);
+      window.removeEventListener("resize", updateScrollButtons);
+    };
+  }, [newArrivals, loading, updateScrollButtons]);
 
-      if (container) {
-    const leftScroll = container.scrollLeft;
-    const maxScrollLeft = container.scrollWidth - container.clientWidth;
+  const scroll = (direction) => {
+    const el = scrollRef.current;
+    if (!el) return;
+    el.scrollBy({ left: (direction === "left" ? -1 : 1) * el.clientWidth * 0.8, behavior: "smooth" });
+  };
 
-    setCanScrollLeft(leftScroll > 0);
-    setCanScrollRight(leftScroll < maxScrollLeft - 1); // 1px buffer for accuracy
-}
+  const arrowClass =
+    "inline-flex h-11 w-11 items-center justify-center rounded-full border border-harbor/20 text-harbor transition-colors hover:border-harbor hover:bg-harbor hover:text-white disabled:pointer-events-none disabled:opacity-30";
 
-        // console.log({
-        //     scrollLeft: container.scrollLeft,
-        //     clientWidth: container.clientWidth,
-        //     containerScrollWidth: container.scrollWidth,
-        // })
-    }
-
-    useEffect(() => {
-        const container = scrollRef.current;
-        if (container) {
-            container.addEventListener("scroll", updateScrollButton)
-            updateScrollButton()
-            return ()=>container.removeEventListener("scroll",updateScrollButton)
-        }
-    }, [newArrivals])
-
-    return (
-        <section className='py-16 px-4 lg:px-0'>
-            <div className="container mx-auto text-center mb-10 relative">
-                <h2 className="text-3xl font-bold mb-4">
-                    Explore New Arrivals
-                </h2>
-                <p className='text-lg text-gray-600 mb-8'>
-                    Discover the latest styles straight off the runway, freshly added to keep your wardrobe on the cutting edge of fashion
-                </p>
-
-                {/* scroll btn */}
-                <div className="absolute right-0 bottom-[-30px] flex space-x-2 ">
-                    <button onClick={() => scroll("left")}
-                        disabled={!canScrollLeft} className={`p-2 rounded border-[0.5]${canScrollLeft ? "bg-white text-black" : "bg-gray-200 text-gray-400 cursor-not-allowed"}`}>
-                        <FaChevronCircleLeft className='text-2xl ' />
-                    </button>
-                    <button onClick={() => scroll("right")}
-                        disabled={!canScrollRight} className={`p-2 rounded border-[0.5]${canScrollRight ? "bg-white text-black" : "bg-gray-200 text-gray-400 cursor-not-allowed"}`}>
-                        <FaChevronCircleRight className='text-2xl ' />
-                    </button>
-                </div>
-
-
+  return (
+    <section className="container mx-auto px-4 py-16 md:px-6 md:py-20" aria-labelledby="new-arrivals">
+      <SectionHeader
+        id="new-arrivals"
+        title="New arrivals"
+        description="The latest pieces added to the shop this season."
+        action={
+          !error && (
+            <div className="flex gap-2">
+              <button onClick={() => scroll("left")} disabled={!canScrollLeft} className={arrowClass} aria-label="Scroll left">
+                <HiArrowLeft className="h-5 w-5" />
+              </button>
+              <button onClick={() => scroll("right")} disabled={!canScrollRight} className={arrowClass} aria-label="Scroll right">
+                <HiArrowRight className="h-5 w-5" />
+              </button>
             </div>
-            {/* Scrollable content */}
-            <div ref={scrollRef}
-             className={`conatainer mx-auto overflow-x-scroll flex space-x-6 relative ${isDragging ? "cursor-grabbing" : "cursor-grab"}`}
-             onMouseDown={handleMouseDown}
-             onMouseMove={handleMouseMove}
-             onMouseUp={handleMouseUpOrLeave}
-             onMouseLeave={handleMouseUpOrLeave}>
-                {newArrivals.map((product) => (
-                    <div key={product._id} className='min-w-[100%] sm:min-w-[50%] lg:min-w-[30%] relative'>
-                        <img src={product.images[0]?.url} alt={product.images[0]?.altText || product.name}
-                            className='w-full h-[500px] object-cover rounded-lg'
-                            draggable="false" />
-                        <div className="absolute bottom-0 left-0 right-0 bg-opacity-50 backdrop-blur-md text-white p-4 rounded-b-lg">
-                            <Link to={`/product/${product._id}`} className="block">
-                                <h4 className='font-medium'>{product.name}</h4>
-                                <p className='mt-1'>${product.price}</p>
-                            </Link>
-                        </div>
-                    </div>
-                ))}
-            </div>
-        </section>
-    )
-}
+          )
+        }
+      />
 
-export default NewArrival
+      {error ? (
+        <p className="rounded-2xl bg-umbrella-50 px-6 py-8">
+          New arrivals couldn't be loaded. Refresh the page to try again.
+        </p>
+      ) : (
+        <div
+          ref={scrollRef}
+          className="no-scrollbar -mx-4 flex snap-x snap-mandatory scroll-px-4 gap-4 overflow-x-auto px-4 md:-mx-6 md:scroll-px-6 md:gap-6 md:px-6"
+          aria-busy={loading}
+        >
+          {loading
+            ? Array.from({ length: 4 }).map((_, i) => <ProductCardSkeleton key={i} className={slideClass} />)
+            : newArrivals.map((product) => (
+                <ProductCard key={product._id} product={product} className={slideClass} />
+              ))}
+        </div>
+      )}
+    </section>
+  );
+};
+
+export default NewArrival;
